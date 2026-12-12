@@ -24,6 +24,7 @@ import { useNow } from '@/hooks/useNow';
 import { useRevealGroup } from '@/hooks/motion';
 import { useAuthStore, useQuotaStore, useThemeStore } from '@/stores';
 import type { AuthFileItem, ResolvedTheme } from '@/types';
+import { canCheckQuotaForAuthFile } from '@/utils/quota';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
 import { ProviderTabs } from '@/features/authFiles/components/ProviderTabs';
 import { QuotaHeader } from './components/QuotaHeader';
@@ -370,7 +371,7 @@ export function QuotaPage() {
         entry={entry}
         quota={getQuota(entry)}
         resolvedTheme={resolvedTheme}
-        canRefresh={canUseActions && !entry.file.disabled}
+        canRefresh={canUseActions && canCheckQuotaForAuthFile(entry.file)}
         resetting={resettingQuotaName === getQuotaCacheKey(entry.file)}
         entranceDelayMs={cardEntranceDelay(index)}
         creditOverageSharedCount={

@@ -13,6 +13,7 @@ import {
   type QuotaFileEntry,
 } from '@/features/quota/logic';
 import type { AuthFileItem } from '@/types';
+import { canCheckQuotaForAuthFile } from '@/utils/quota';
 
 const file = (name: string, provider: string, extra: Partial<AuthFileItem> = {}): AuthFileItem =>
   ({ name, provider, ...extra }) as AuthFileItem;
@@ -53,6 +54,22 @@ describe('resolveQuotaProviderType', () => {
     expect(resolveQuotaProviderType(file('kiro-probe.json', 'kiro', { supportsQuota: true }))).toBe(
       'plugin'
     );
+  });
+});
+
+describe('disabled Antigravity credentials', () => {
+  test('stay on the quota page and remain checkable; other disabled files do not', () => {
+    const off = file('ag-off.json', 'antigravity', { disabled: true });
+    expect(resolveQuotaProviderType(off)).toBe('antigravity');
+    expect(classifyQuotaFiles([...FILES, off]).map((entry) => entry.file.name)).toContain(
+      'ag-off.json'
+    );
+    expect(canCheckQuotaForAuthFile(off)).toBe(true);
+    expect(canCheckQuotaForAuthFile(file('ag-on.json', 'antigravity'))).toBe(true);
+    expect(canCheckQuotaForAuthFile(file('claude-off.json', 'claude', { disabled: true }))).toBe(
+      false
+    );
+    expect(canCheckQuotaForAuthFile(file('claude-on.json', 'claude'))).toBe(true);
   });
 });
 

@@ -28,7 +28,6 @@ import {
   createStatusError,
   getStatusFromError,
   isAntigravityFile,
-  isDisabledAuthFile,
 } from '@/utils/quota';
 import {
   AntigravityValidationError,
@@ -236,7 +235,7 @@ const fetchAntigravityQuota = async (
 export const ANTIGRAVITY_CONFIG: QuotaProviderData<AntigravityQuotaState, AntigravityQuotaData> = {
   type: 'antigravity',
   i18nPrefix: 'antigravity_quota',
-  filterFn: (file) => isAntigravityFile(file) && !isDisabledAuthFile(file),
+  filterFn: (file) => isAntigravityFile(file),
   fetchQuota: fetchAntigravityQuota,
   storeSelector: (state) => state.antigravityQuota,
   storeSetter: 'setAntigravityQuota',

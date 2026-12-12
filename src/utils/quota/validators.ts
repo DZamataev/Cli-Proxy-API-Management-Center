@@ -72,3 +72,11 @@ export function isDisabledAuthFile(file: AuthFileItem): boolean {
   if (typeof raw === 'string') return raw.trim().toLowerCase() === 'true';
   return false;
 }
+
+/**
+ * Disabled Antigravity credentials stay quota-checkable, so a rested account's recovery is
+ * visible before it is enabled again. Quota resets stay limited to enabled credentials.
+ */
+export function canCheckQuotaForAuthFile(file: AuthFileItem): boolean {
+  return !isDisabledAuthFile(file) || isAntigravityFile(file);
+}
